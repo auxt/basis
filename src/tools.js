@@ -43,7 +43,7 @@ function chart(W,Hh,o){const m={l:W<420?40:52,r:16,t:16,b:38};const[x0,x1]=o.x,[
  (o.bars||[]).forEach(b=>{const ya=Y(cl(Math.max(0,b.y),y0,y1)),yb=Y(cl(Math.min(0,b.y),y0,y1));s+=`<rect x="${X(b.x0)}" y="${ya}" width="${Math.max(1,X(b.x1)-X(b.x0))}" height="${Math.max(0,yb-ya)}" rx="2" style="fill:${b.c}"/>`;if(b.l)s+=`<text class="lb" x="${(X(b.x0)+X(b.x1))/2}" y="${b.y>=0?ya-5:yb+14}" text-anchor="middle">${b.l}</text>`});
  (o.vl||[]).forEach(l=>{s+=`<line x1="${X(l.x)}" x2="${X(l.x)}" y1="${m.t}" y2="${m.t+ih}" style="stroke:${l.c||'var(--mute)'};stroke-width:${l.w||1.5}" ${l.d?'stroke-dasharray="5 4"':''}/>`;if(l.l)s+=`<text class="lb" x="${X(l.x)+(l.anchor==='end'?-5:5)}" y="${m.t+12}" text-anchor="${l.anchor||'start'}">${l.l}</text>`});
  (o.hl||[]).forEach(l=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(l.y)}" y2="${Y(l.y)}" style="stroke:${l.c||'var(--mute)'};stroke-width:1.5" ${l.d?'stroke-dasharray="5 4"':''}/>`;if(l.l)s+=`<text class="lb" x="${W-m.r-4}" y="${Y(l.y)-6}" text-anchor="end">${l.l}</text>`});
- (o.series||[]).forEach(se=>{const pts=se.p.filter(p=>isFinite(p[1])).map(([x,y])=>[X(x),Y(cl(y,y0-(y1-y0)*.05,y1+(y1-y0)*.05))]);s+=`<polyline points="${P(pts)}" style="fill:none;stroke:${se.c};stroke-width:${se.w||2.5};stroke-linejoin:round;opacity:${se.o??1}" ${se.d?'stroke-dasharray="6 5"':''}/>`;if(se.l&&pts.length){const lp=pts[se.li??pts.length-1];s+=`<text class="lb" x="${lp[0]-4}" y="${lp[1]-8}" text-anchor="end" style="fill:${se.c}">${se.l}</text>`}});
+ (o.series||[]).forEach(se=>{const pts=se.p.filter(p=>isFinite(p[1])).map(([x,y])=>[X(x),Y(cl(y,y0-(y1-y0)*.05,y1+(y1-y0)*.05))]);s+=`<polyline points="${P(pts)}" style="fill:none;stroke:${se.c};stroke-width:${se.w||2.5};stroke-linejoin:round;opacity:${se.o??1}" ${se.d?'stroke-dasharray="6 5"':''}/>`;if(se.l&&pts.length){const lp=pts[Math.max(0,Math.min(se.li??pts.length-1,pts.length-1))];s+=`<text class="lb" x="${lp[0]-4}" y="${lp[1]-8}" text-anchor="end" style="fill:${se.c}">${se.l}</text>`}});
  (o.pts||[]).forEach(p=>{if(!isFinite(p.y))return;const cx=X(p.x),cy=Y(cl(p.y,y0,y1));s+=`<circle cx="${cx}" cy="${cy}" r="${p.r||5}" ${p.id?`data-i="${p.id}" class="drag"`:''} style="fill:${p.hollow?'var(--bg)':p.c};stroke:${p.c};stroke-width:2.5"/>`;if(p.l)s+=`<text class="lb" x="${cx+(p.left?-9:9)}" y="${cy-9}" text-anchor="${p.left?'end':'start'}">${p.l}</text>`});
  if(o.xl)s+=`<text class="tk" x="${W-m.r}" y="${Hh-4}" text-anchor="end">${o.xl}</text>`;
  if(o.yl)s+=`<text class="tk" x="${m.l}" y="${m.t-4}" text-anchor="start">${o.yl}</text>`;
@@ -342,5 +342,29 @@ T.commod={n:'Commodity futures return components',run(host){const{c,v,r}=frame(h
  function calc(p){const roll=-p.curve*p.rolls,items=[['Spot',p.sp],['Roll',roll],['Collateral',p.cy],['Total',p.sp+roll+p.cy]];st={items};readout(r,[['Curve shape',p.curve>0?'Contango':p.curve<0?'Backwardation':'Flat'],['Roll return',f2(roll,1)+'%'],['Total return (approx.)',f2(p.sp+roll+p.cy,1)+'%',1]]);draw()}
  calc({sp:4,curve:1,rolls:4,cy:3.5})}};
 
-window.BASIS_TOOLS=T;
+T.returns.sweep='x';
+T.normal.sweep='x';
+T.hyp.sweep='n';
+T.mc.sweep='s';
+T.frontier.sweep='rho';
+T.sml.sweep='b';
+T.npv.sweep='r';
+T.ccc.sweep='dpo';
+T.capstruct.sweep='dv';
+T.inventory.sweep='p';
+T.deprec.sweep='n';
+T.dupont.sweep='lev';
+T.ddm.sweep='r';
+T.bond.sweep='y';
+T.curve.sweep='s5';
+T.credit.sweep='pd';
+T.waterfall.sweep='loss';
+T.forward.sweep='mkt';
+T.parity.sweep='p';
+T.binomial.sweep='u';
+T.fx.sweep='iu';
+T.fees.sweep='g';
+T.caprate.sweep='cr';
+T.commod.sweep='curve';
+window.BASIS_TOOLS=T;window.BASIS_TOOLS_HELP={chart,ticks,f2,pc};
 }
