@@ -18,3 +18,18 @@ BASIS.mods.forEach(m=>{if(m.tool){if(!T[m.tool])errs.push(m.id+' bad tool '+m.to
  m.q.forEach((q,j)=>{nq++;if(q[1].length!==3||!(q[2]>=0&&q[2]<3)||!q[3]||!'rcia'.includes(q[4]))errs.push(m.id+'.'+(j+1)+' shape');if(new Set(q[1]).size!==3)errs.push(m.id+'.'+(j+1)+' dup choices')})});
 console.log('modules',BASIS.mods.length,'questions',nq,'cards',nc,'tools used',tools.size,'of',Object.keys(T).length,[...Object.keys(T)].filter(t=>!tools.has(t)));
 console.log(errs.length?errs.join('\n'):'structure OK');
+// extras: every module has a worked example, real-world cards and a valid animation
+global.BASIS.xs={};global.BASIS.x=function(id,o){this.xs[id]=o};
+for(const k of ['qm','ec','cf','fsa','eq','fi','dv','alt','pc','eth']){const p='content/x-'+k+'.js';if(fs.existsSync(p))eval(fs.readFileSync(p,'utf8'))}
+const xe=[];let steps=0,rw=0;const types={};
+BASIS.mods.forEach(m=>{const x=BASIS.xs[m.id];if(!x){xe.push(m.id+' missing extras');return}
+ if(!x.ex||x.ex.length<5||!Array.isArray(x.ex[2])||x.ex[2].length<3)xe.push(m.id+' example shape');else steps+=x.ex[2].length;
+ if(!x.rw||x.rw.length<2)xe.push(m.id+' real-world');else rw+=x.rw.length;
+ const a=x.an;if(!a||!['timeline','flow','bars','curve'].includes(a.type))xe.push(m.id+' anim type');else{types[a.type]=(types[a.type]||0)+1;
+  if(a.type==='flow'){const ids=new Set(a.nodes.map(n=>n[0]));a.steps.forEach(s=>{if(!ids.has(s[0])||!ids.has(s[1])||s[0]===s[1])xe.push(m.id+' flow edge '+s[0]+'>'+s[1]);if(!s[3])xe.push(m.id+' flow caption')})}
+  if(a.type==='curve'){a.beats.forEach((b,i)=>{(b.show||[]).forEach(k=>{if(!a.s[k])xe.push(m.id+' curve series '+k)});if(b.pt&&!a.s[b.pt.s])xe.push(m.id+' pt series');if(!b.cap)xe.push(m.id+' beat cap')})}
+  if(a.type==='bars'&&a.items.some(it=>!it[2]))xe.push(m.id+' bar caption');
+ }});
+const extra=Object.keys(BASIS.xs).filter(k=>!BASIS.mods.find(m=>m.id===k));if(extra.length)xe.push('unknown ids '+extra);
+console.log('extras: worked-example steps',steps,'real-world cards',rw,'animations',types);
+console.log(xe.length?xe.join('\n'):'extras OK');
